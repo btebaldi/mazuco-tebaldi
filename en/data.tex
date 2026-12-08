@@ -1,0 +1,98 @@
+\section{Data}\label{sec:data}
+
+This paper uses two main datasets. The first is a corpus made up of the minutes of the Monetary Policy Committee of the Central Bank of Brazil. The second is the monthly inflation series measured by the Broad National Consumer Price Index (IPCA). This section describes the origin, treatment and matching of the two sources.
+
+\subsection{Minutes of the Monetary Policy Committee}\label{sec:data-minutes}
+
+The corpus consists of the minutes of the meetings of the Monetary Policy Committee (Copom), in their official English-language version, available on the Central Bank of Brazil's website. The choice of the English version follows the strategy of \citet{araujo2025} and is justified on two grounds. First, it allows the direct application of natural language processing tools developed primarily for that language. Second, it ensures greater comparability with the international literature.
+
+The minutes were collected automatically, in three steps. First, a web-scraping routine goes through the catalog of minutes on the Central Bank's website and identifies the page corresponding to each meeting. Next, the official PDF file containing the full text of the minutes is located on each page. Finally, the text content of each file is extracted automatically. In the resulting dataset, each observation corresponds to one set of minutes and contains the extracted text, the release date, the address of the source page and the address of the PDF file.
+
+The sample covers the period from January 2000 to September 2025, totaling 233 documents. The start of the sample is determined by source availability. The Central Bank provides the minutes in English from January 2000 onward, even though the Copom was created in June 1996 and the inflation targeting regime was implemented in June 1999.
+
+The coverage of the dataset was checked against the actual calendar of Committee meetings; the Committee met monthly until 2005 and has held eight meetings a year since 2006. Every meeting in the period has corresponding minutes in the dataset, so no documents were lost in the collection and text extraction process. The documents in excess of the regular calendar correspond to extraordinary meetings called outside the regular schedule, such as the one held in October 2002 during that year's episode of sharp exchange rate depreciation.
+
+The check identified a single document that does not correspond to meeting minutes: a notice on a change to the Committee's calendar, published on 19 January 2000 and catalogued by the Central Bank in the same section as the minutes. This document is substantially shorter than the others, about one fifth of the median length of the corpus, and represents 0.43\% of the sample. Because it predates the start of the out-of-sample evaluation window, its presence has no influence on the results reported.
+
+\subsection{Construction of the text corpus}\label{sec:data-corpus}
+
+From the extracted texts, a corpus was built in which each document corresponds to an individual observation. The treatment applied comprises three steps.
+
+The first step is the removal of non-informational elements. Converting PDF files to plain text introduces characters that do not belong to the drafted content of the document, such as page-break marks, page numbers, repeated headers and footers, typographic ligatures, non-breaking spaces and control characters. These elements are artifacts of the extraction process and, if kept, would be treated by the algorithm as vocabulary terms, contaminating the estimated representations. Standalone numbers were also removed, since specific numerical values, such as dates, percentages and series codes, carry no semantic content transferable across documents and would only inflate the vocabulary with terms that occur once. Hyphens were converted to spaces, so that compound terms are treated as separate words, and sequences of multiple spaces were collapsed.
+
+The second step is the conversion of the entire text to lowercase. This procedure is necessary, not merely convenient, because distributed representation algorithms treat distinct character strings as distinct terms. Without standardization, ``Inflation'', ``inflation'' and ``INFLATION'' would generate three independent vectors, fragmenting the occurrences of a single concept and degrading the quality of the estimated representation. In institutional corpora, in which the same word frequently appears both in section titles and in the body of the text, this fragmentation would be particularly harmful.
+
+The third step is the segmentation of the documents into lexical units (\textit{tokens}), obtained by splitting the text on whitespace. The result is a dataset in which each document is represented by an ordered sequence of tokens, preserving the structure required to estimate the distributed representation models used in the subsequent steps.
+
+No lemmatization or stemming was applied, nor was there any standardization of plural forms or expansion of abbreviations. This choice is deliberate, since the Word2Vec architecture learns representations from the actual distribution of terms in the corpus, and reducing morphological variants to a canonical form would remove information that the algorithm itself is able to exploit. Terms such as ``inflation'' and ``inflationary'', for example, occur in different syntactic contexts, and preserving this distinction allows the model to estimate a separate vector for each, reflecting the different roles they play in the text.
+
+\subsection{Inflation data}\label{sec:data-inflation}
+
+The variable of interest is inflation measured by the change in the Broad National Consumer Price Index (IPCA), computed by the Brazilian Institute of Geography and Statistics (IBGE) and adopted as Brazil's official consumer inflation indicator and as the reference for the inflation targeting regime.
+
+We use the seasonally adjusted monthly series, obtained from the Central Bank of Brazil's Time Series Management System (SGS series 11427). The choice of the seasonally adjusted series follows from the nature of the exercise. Since the objective is to assess the informational content of the minutes about the future path of prices, the presence of a seasonal component would introduce variation that is predictable by construction and not attributable to the content of the documents.
+
+The monthly change in the seasonally adjusted IPCA, in decimal form, is denoted by $r$ and defined as
+
+\begin{equation}
+r_t = \frac{IPCA_t}{IPCA_{t-1}} - 1
+\end{equation}
+
+Inflation accumulated over $h$ months, with $h \in \{3, 6, 12\}$, is computed from the seasonally adjusted IPCA. Denoting by $r_{t-j}$ the monthly change in the index in month $t-j$, in decimal form, this measure, which is the dependent variable of the forecasting models when evaluated at $t + h$, is defined as
+
+\begin{equation}
+\pi^h_t = \left[\prod_{j=0}^{h-1}\left(1 + r_{t-j}\right)\right] - 1
+\end{equation}
+
+\subsection{Matching the datasets and time alignment}\label{sec:data-alignment}
+
+Building the final dataset requires explicit treatment of the frequency mismatch between the two sources. The Copom generally meets eight times a year, at intervals of roughly forty-five days, whereas the IPCA is released monthly. There are, therefore, calendar months for which there are no corresponding minutes.
+
+We adopt the convention that, in months without minutes being released, the information set available to agents remains that of the most recent minutes. Operationally, the value of the textual indicator is held constant from the month in which a set of minutes is released until the month before the next set is released, a procedure known as \textit{last observation carried forward}. This choice reproduces the problem actually faced by an agent forming expectations in real time, since, between two meetings, the most recent textual information about the monetary authority's assessment is necessarily that of the last published minutes. The same procedure is adopted by \citet{montes2016} when building a monthly indicator from the Copom minutes.
+
+In addition, the textual indicator for a given month is built exclusively from minutes released up to that month, without using later documents. This restriction ensures that, in each period, the monthly dataset contains only the information that would actually have been available at that time, a necessary condition for the validity of the out-of-sample forecasting exercise conducted below.
+
+The resulting final dataset contains 314 monthly observations, covering the period from February 2000 to March 2026. The inflation series extends beyond the date of the last minutes because computing the dependent variable in each period $t$ requires the IPCA realizations in the subsequent $h$ months. For a forecast made in September 2025 with a six-month horizon to be evaluated, the IPCA observed up to March 2026 must be available. Without this extension of the inflation series, the last forecast origins in the sample would have no corresponding realization and would be dropped from the evaluation. In the months after the last minutes, the textual indicator remains constant, by the same rule applied to the other intervals between meetings. This extension spans six months, from October 2025 to March 2026, and affects only the last three forecast origins of the three-month horizon.
+
+It is worth noting that \citet{araujo2025} adopt a different solution to the same problem. Working at quarterly frequency, the authors aggregate the statements by double averaging, that is, they compute the average of the word vectors of each document and then the average across documents released in the quarter. This alternative is feasible in the context of the European Central Bank because each quarter generally contains two press conferences. In the Brazilian case, the choice of monthly frequency, which preserves the granularity of the inflation series and substantially increases the number of observations available for out-of-sample evaluation, implies the existence of periods with no document released, for which the average is not defined. In this context, the rule of carrying forward the last observed value is the solution that preserves the interpretation of the indicator as the information set actually available to the agent in each period.
+
+Table~\ref{tab:descritivas} presents the descriptive statistics of the variables used in the empirical exercise.
+
+\begin{table}[H]
+\centering
+\caption{Descriptive statistics}
+\label{tab:descritivas}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Variable & N & Mean & Std. dev. & Min. & Max. \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A --- Dependent variables}} \\
+\addlinespace[2pt]
+3-month accumulated inflation (\%) & 311 & 1.352 & 0.689 & -0.509 & 4.289 \\
+6-month accumulated inflation (\%) & 308 & 2.725 & 1.225 & -0.718 & 7.364 \\
+12-month accumulated inflation (\%) & 302 & 5.564 & 2.076 & 0.900 & 10.956 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B --- Explanatory variables}} \\
+\addlinespace[2pt]
+Seasonally adjusted IPCA (\% m/m) & 314 & 0.449 & 0.277 & -0.270 & 1.660 \\
+PC1 (textual indicator) & 314 & 0.003 & 1.002 & -0.602 & 9.369 \\
+PC2 (textual indicator) & 314 & -0.093 & 1.038 & -1.654 & 2.647 \\
+PC3 (textual indicator) & 314 & 0.124 & 0.906 & -7.806 & 1.757 \\
+PC4 (textual indicator) & 314 & 0.091 & 0.940 & -3.253 & 4.717 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{\textwidth}
+\noindent [1] The dependent variable is the accumulated change in the seasonally adjusted IPCA over the subsequent $h$ months, as defined in Section~\ref{sec:data-inflation}.
+
+\par
+\noindent [2] The principal components are standardized and estimated on the full sample; the out-of-sample forecasting exercise uses recursive estimation, described in Section~\ref{sec:recursive-pca}.
+
+\par
+\noindent [3] The first and third components have skewed distributions, with outliers concentrated in 2000 and 2001.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}

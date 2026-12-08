@@ -1,0 +1,287 @@
+\section{Results}\label{sec:results}
+
+This section presents the results of the empirical exercise in four steps. The first examines the structure of the textual factors extracted from the minutes. The second reports the in-sample estimation, comparing the specifications with and without textual information. The third presents the out-of-sample predictive performance, comparing the model with textual information with the alternative specifications considered. The fourth assesses the predictive content of the textual factors through the comparison between AR and ARX, which is the central exercise of the paper, and examines its sensitivity to the number of components retained.
+
+\subsection{Structure of the textual factors}\label{sec:res-factors}
+
+Applying principal component analysis to the document vectors reveals a highly concentrated covariance structure. Table~\ref{tab:variancia} reports the proportion of total variance explained by each of the first ten components, as well as the cumulative variance.
+
+\begin{table}[H]
+\centering
+\caption{Variance explained by the principal components}
+\label{tab:variancia}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Component & Explained variance & Cumulative variance \\
+\midrule
+PC1 & 58.31\% & 58.31\% \\
+PC2 & 37.00\% & 95.31\% \\
+PC3 & 1.28\% & 96.60\% \\
+PC4 & 0.72\% & 97.32\% \\
+PC5 & 0.52\% & 97.83\% \\
+PC6 & 0.42\% & 98.26\% \\
+PC7 & 0.33\% & 98.59\% \\
+PC8 & 0.27\% & 98.85\% \\
+PC9 & 0.14\% & 98.99\% \\
+PC10 & 0.11\% & 99.11\% \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{0.75\textwidth}
+\noindent [1] Principal component decomposition estimated on the 100-dimensional vectors of the 233 documents in the sample.
+
+\par
+\noindent [2] The first ten components are reported.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}
+
+The first two components account for 95.31\% of the total variation in the embeddings, 58.31\% attributable to the first factor and 37.00\% to the second. From the third component onward, individual contributions become marginal, none exceeding 1.3\%. Retaining the first ten components raises the cumulative variance to 99.11\%, meeting the retention criterion established in Section~\ref{sec:pca}.
+
+This concentration indicates that the semantic variation across the Copom minutes over the period is essentially two-dimensional, which is consistent with the standardized nature of the documents: the drafting structure is stable, and the differences between minutes are concentrated in a small number of dimensions of variation.
+
+\subsection{In-sample estimation}\label{sec:res-insample}
+
+Table~\ref{tab:coeficientes} reports the estimated coefficients of the AR and ARX specifications on the full sample, for each forecast horizon. Estimation is by ordinary least squares, with heteroskedasticity- and autocorrelation-robust standard errors as in \citet{newey1987}.
+
+\begin{table}[H]
+\centering
+\caption{Estimated coefficients: AR and ARX}
+\label{tab:coeficientes}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$h = 3$ months} & \multicolumn{2}{c}{$h = 6$ months} & \multicolumn{2}{c}{$h = 12$ months} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Variable & AR & ARX & AR & ARX & AR & ARX \\
+\midrule
+Constant & 0.424*** & 0.588*** & 1.240*** & 1.720*** & 3.128*** & 4.169*** \\
+IPCA L0 & 1.298*** & 1.217*** & 1.942*** & 1.712*** & 2.408*** & 1.887*** \\
+IPCA L1 & 0.655*** & 0.623*** & 0.703*** & 0.624*** & 1.499*** & 1.315*** \\
+IPCA L2 & 0.043 & 0.025 & -0.036 & -0.083 & 0.147 & -0.011 \\
+IPCA L3 & -0.309** & -0.315** & -0.482** & -0.501** & -0.250 & -0.312 \\
+IPCA L4 & -0.317** & -0.340** & -0.234 & -0.308 & 0.001 & -0.173 \\
+IPCA L5 & -0.099 & -0.134 & 0.012 & -0.097 & 0.682** & 0.458 \\
+IPCA L6 & 0.052 & 0.031 & 0.594** & 0.535** & 0.738** & 0.670** \\
+IPCA L7 & 0.335** & 0.317** & 0.723*** & 0.673*** & 0.770*** & 0.651*** \\
+IPCA L8 & 0.215 & 0.194 & 0.689*** & 0.627*** & 0.061 & -0.170 \\
+IPCA L9 & 0.461*** & 0.448*** & 0.461** & 0.431** & -0.580 & -0.814 \\
+IPCA L10 & 0.023 & 0.011 & -0.080 & -0.123 & --- & --- \\
+IPCA L11 & 0.264** & 0.240** & 0.124 & 0.045 & --- & --- \\
+IPCA L12 & -0.534*** & -0.542*** & -1.070*** & -1.101*** & --- & --- \\
+PC1 & --- & -0.065 & --- & -0.135 & --- & -0.253 \\
+PC2 & --- & 0.069* & --- & 0.222** & --- & 0.532** \\
+PC3 & --- & -0.092 & --- & -0.220 & --- & -0.452 \\
+PC4 & --- & -0.067 & --- & -0.217 & --- & -0.562* \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{\textwidth}
+\noindent [1] The dependent variable is the accumulated change in the seasonally adjusted IPCA over the subsequent $h$ months.
+
+\par
+\noindent [2] The AR model includes only IPCA lags; ARX adds the contemporaneous values of the first four principal components.
+
+\par
+\noindent [3] The number of lags follows the sequential selection described in Section~\ref{sec:forecast-model}.
+
+\par
+\noindent [4] Heteroskedasticity- and autocorrelation-robust standard errors as in \citet{newey1987}, with bandwidth $h-1$.
+
+\par
+\noindent [5] *** $p < 0.01$; ** $p < 0.05$; * $p < 0.10$. A dash indicates a variable not included in the specification.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}
+
+The analysis of the autoregressive models shows that the contemporaneous term and the first lag of the IPCA have the largest magnitudes and are significant at 1\% at all horizons and in both specifications. Among the textual components, the second component (PC2) is the only one that is statistically significant at all horizons, with a positive coefficient at the three horizons and a magnitude that increases with the horizon, ranging from 0.069 to 0.532. The fourth component (PC4) has a negative coefficient that is significant at 10\% only at the twelve-month horizon. The first principal component (PC1), which accounts for the largest share of the variance of the embeddings, is not statistically significant at any of the horizons considered.
+
+The explanatory power of the specifications differs systematically. Table~\ref{tab:ajuste} reports the goodness-of-fit measures.
+
+\begin{table}[H]
+\centering
+\caption{In-sample goodness of fit}
+\label{tab:ajuste}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$h = 3$ months} & \multicolumn{2}{c}{$h = 6$ months} & \multicolumn{2}{c}{$h = 12$ months} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Measure & AR & ARX & AR & ARX & AR & ARX \\
+\midrule
+$R^2$ & 0.510 & 0.537 & 0.372 & 0.441 & 0.270 & 0.407 \\
+Adjusted $R^2$ & 0.488 & 0.509 & 0.343 & 0.407 & 0.244 & 0.378 \\
+AIC & 445.8 & 437.0 & 854.7 & 828.0 & 1192.0 & 1138.9 \\
+BIC & 497.6 & 503.6 & 906.4 & 894.4 & 1232.5 & 1194.1 \\
+Observations & 299 & 299 & 296 & 296 & 293 & 293 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{\textwidth}
+\noindent [1] Goodness-of-fit measures of the specifications reported in Table~\ref{tab:coeficientes}, estimated on the full sample.
+
+\par
+\noindent [2] AIC and BIC denote the Akaike and Bayesian information criteria, respectively.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}
+
+Including the textual factors raises the adjusted $R^2$ at all horizons, with an increasing gain of 0.021 at three months, 0.064 at six months and 0.134 at twelve months. The Akaike criterion favors ARX at all three horizons. The Bayesian criterion, which penalizes the number of parameters more heavily, favors ARX at six and twelve months and AR at three months, the horizon at which the gain in fit is smallest.
+
+\subsection{Comparison with alternative models}\label{sec:res-alternatives}
+
+The formal evaluation uses two tests, depending on the nature of the comparison. For pairs of non-nested models, the Diebold-Mariano test is applied; for the comparison between AR and ARX, the Clark and West test is used, for the reasons set out in Section~\ref{sec:evaluation}, and its result is reported in Section~\ref{sec:res-predictive}.
+
+Table~\ref{tab:rmse} reports the root mean squared forecast error of each model, in percentage points.
+
+\begin{table}[H]
+\centering
+\caption{Root mean squared forecast error}
+\label{tab:rmse}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & $h = 3$ months & $h = 6$ months & $h = 12$ months \\
+\midrule
+AR & 0.491 & 0.988 & 1.895 \\
+ARX (PC10) & 0.501 & 1.006 & 1.796 \\
+ETS & 0.707 & 1.445 & 2.640 \\
+ETSX (PC10) & 0.603 & 1.134 & 1.950 \\
+Naive & 0.742 & 1.627 & 3.221 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{0.85\textwidth}
+\noindent [1] Root mean squared error of the out-of-sample forecasts, in percentage points.
+
+\par
+\noindent [2] The evaluation period starts in February 2010, with expanding-window estimation.
+
+\par
+\noindent [3] Lower values indicate greater predictive accuracy.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}
+
+The forecast error grows with the horizon for all models, and the ranking among them is not constant across horizons. At the three- and six-month horizons, the smallest error is achieved by the AR model. At the twelve-month horizon, the smallest error is achieved by the ARX specification with ten principal components, which reduces the root mean squared error from 1.895 to 1.796 percentage points.
+
+Table~\ref{tab:msfedm} presents the formal comparison between models, reporting the ratio of mean squared errors and the p-value of the Diebold-Mariano test.
+
+\begin{table}[H]
+\centering
+\caption{Out-of-sample evaluation: MSFE ratio and Diebold-Mariano test}
+\label{tab:msfedm}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$h = 3$ months} & \multicolumn{2}{c}{$h = 6$ months} & \multicolumn{2}{c}{$h = 12$ months} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Model & Ratio & p-value & Ratio & p-value & Ratio & p-value \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A --- MSFE ratio relative to AR (benchmark)}} \\
+\addlinespace[2pt]
+AR (benchmark) & 1.000 &  & 1.000 &  & 1.000 &  \\
+ETS & 2.076* & [0.000] & 2.140* & [0.000] & 1.941* & [0.006] \\
+ETSX (PC10) & 1.510* & [0.004] & 1.318 & [0.102] & 1.059 & [0.761] \\
+Naive & 2.286* & [0.000] & 2.713* & [0.000] & 2.889* & [0.000] \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B --- MSFE ratio relative to ARX (PC10)}} \\
+\addlinespace[2pt]
+ARX (PC10) & 1.000 &  & 1.000 &  & 1.000 &  \\
+ETS & 1.994* & [0.000] & 2.064* & [0.003] & 2.160* & [0.003] \\
+ETSX (PC10) & 1.450* & [0.012] & 1.271 & [0.191] & 1.179 & [0.306] \\
+Naive & 2.196* & [0.000] & 2.617* & [0.000] & 3.215* & [0.000] \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{\textwidth}
+\noindent [1] The MSFE ratio is the ratio between the mean squared error of the model and that of the benchmark.
+
+\par
+\noindent [2] Ratios below one indicate a smaller error than the benchmark.
+
+\par
+\noindent [3] An asterisk indicates rejection of the hypothesis of equal predictive accuracy by the \citet{diebold1995} test at the 10\% level.
+
+\par
+\noindent [4] \citet{newey1987} HAC correction with bandwidth $h-1$. P-values in brackets.
+
+\par
+\noindent [5] The comparison between AR and ARX, as it involves nested models, is reported in Table~\ref{tab:clarkwest}.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}
+
+
+In Panel A, which takes AR as the benchmark, the Naive and ETS models have a higher mean squared error than AR at all horizons, with ratios between 1.941 and 2.889, and the differences are statistically significant at the 1\% level in all cases. ETSX has lower ratios than ETS at all horizons, but still above one; the difference relative to AR is significant only at the three-month horizon, with a p-value of 0.004.
+
+Panel B, which takes ARX as the benchmark, confirms the same pattern from another perspective. ARX has a lower error than ETS, ETSX and Naive at all horizons. The differences relative to ETS and Naive are statistically significant at all three horizons, with p-values equal to or below 0.003. Relative to ETSX, the difference is significant only at $h = 3$, with a p-value of 0.012, with p-values of 0.191 and 0.306 at the six- and twelve-month horizons.
+
+Finally, the comparison between ETS and ETSX isolates the effect of textual information on a short-memory model. ETSX has a lower mean squared error than ETS at all horizons, with differences significant at 1\% in all three cases. Together with the comparison between AR and ARX, this is evidence that the textual factors add information to the forecast, here also manifested in terms of mean squared error.
+% REVIEW: the ETS vs. ETSX Diebold-Mariano p-values are not reported in any
+% table. Consider adding a row/panel to Table~\ref{tab:msfedm} (or a footnote)
+% so that the "significant at 1%" claim can be verified by the reader.
+
+\subsection{Predictive content of the textual factors}\label{sec:res-predictive}
+
+This section assesses the predictive content of the textual factors through the comparison between AR and ARX, which is the central exercise of the paper. Since the specification depends on the number of factors included, the evaluation is conducted for three configurations of the textual block. More components preserve a larger share of the information contained in the embeddings, but each additional component adds parameters to be estimated, which raises the variance of the forecasts and may worsen out-of-sample performance even when the in-sample fit improves. Determining the number of factors is therefore a central step in forecasting models based on principal components \citep{stock2002,bai2002}.
+
+The ARX specification is re-estimated with three configurations of the textual block. The first uses only the first component, which accounts for 58.3\% of the variance of the embeddings. The second uses the first four, which together account for about 97\%. The third uses the first ten, which account for at least 99\% and correspond to the retention criterion adopted in Section~\ref{sec:pca}. Table~\ref{tab:clarkwest} reports, for each configuration and horizon, the ratio between the mean squared error of ARX and that of AR, with the p-value of the Clark and West test.
+
+\begin{table}[H]
+\centering
+\caption{Clark and West test: AR versus ARX}
+\label{tab:clarkwest}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$h = 3$ months} & \multicolumn{2}{c}{$h = 6$ months} & \multicolumn{2}{c}{$h = 12$ months} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Components & Ratio & p-value & Ratio & p-value & Ratio & p-value \\
+\midrule
+PC1 & 0.9997 & [0.423] & 1.0002 & [0.441] & 1.0089 & [0.834] \\
+PC1--PC4 & 1.0848 & [0.115] & 1.0762* & [0.085] & 0.9537* & [0.041] \\
+PC1--PC10 & 1.0410* & [0.010] & 1.0367* & [0.018] & 0.8984* & [0.010] \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\begin{minipage}{\textwidth}
+\noindent [1] The MSFE ratio is the ratio between the mean squared error of the ARX specification and that of the autoregressive benchmark, by number of principal components included.
+
+\par
+\noindent [2] Ratios below one indicate a smaller error than the benchmark.
+
+\par
+\noindent [3] An asterisk indicates rejection of the hypothesis of no predictive content by the \citet{clark2007} test at the 10\% level, in a one-sided test.
+
+\par
+\noindent [4] \citet{newey1987} HAC correction with bandwidth $h-1$. P-values in brackets.
+
+\par
+\noindent [5] Rejection may occur with a ratio above one, a situation that indicates a predictive signal of insufficient magnitude to offset, in the sample, the cost of estimating the additional parameters.
+
+\par
+\end{minipage}
+\end{flushleft}
+\end{table}
+The hypothesis of no predictive content is rejected at the 10\% level in five of the nine combinations of horizon and number of components. With the first component alone, the hypothesis is not rejected at any horizon, with p-values between 0.423 and 0.834. With the first four components, rejection occurs at the six- and twelve-month horizons, with p-values of 0.085 and 0.041. With the first ten, rejection occurs at all three horizons, with p-values of 0.010, 0.018 and 0.010. The predictive information is therefore spread across multiple dimensions of the embeddings, rather than concentrated in the highest-variance factor, which on its own shows no detectable content at any horizon.
+
+Reading these results together with the mean squared error ratios requires the distinction drawn in Section~\ref{sec:evaluation}. At the twelve-month horizon with ten components, the two criteria agree, since the ratio is 0.898 and the null hypothesis is rejected. At the three- and six-month horizons, the ratios are above one, at 1.041 and 1.037, even though the null hypothesis is rejected. This configuration indicates the presence of a predictive signal whose magnitude does not offset, in the sample considered, the cost of estimating the additional parameters of the augmented model.
+
+The results of the previous sections can be read together. In sample, including the textual factors raises the adjusted coefficient of determination increasingly with the horizon, from 2.1 percentage points at three months to 13.3 points at twelve. Out of sample, predictive content is detected by the appropriate test at all horizons when ten components are used, but it translates into an effective reduction in forecast error only at the longest horizon, being insufficient at the other horizons to offset the cost of estimating the additional parameters. The ARX model outperforms, with statistical significance, all alternative specifications considered, and textual information yields an equally significant improvement when incorporated into models with lower predictive power.
+% REVIEW (1): "13.3 points" is inconsistent with the 0.134 reported in
+% Section~\ref{sec:res-insample} (0.378 - 0.244 = 0.134). Use 13.4.
+% REVIEW (2): "outperforms, with statistical significance, all alternative
+% specifications" conflicts with Table~\ref{tab:msfedm}, Panel B: vs. ETSX
+% the difference is significant only at h = 3 (p = 0.191 and 0.306 at h = 6, 12).

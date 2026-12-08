@@ -1,0 +1,76 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{mathptmx}              % Times New Roman
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+% ABNT citation style (abntex2cite) replaced by author-year natbib,
+% the usual convention for English-language economics journals.
+\usepackage[round]{natbib}
+\bibliographystyle{apalike}
+
+\onehalfspacing
+
+\begin{document}
+
+% ───────────────────────────────────────────────
+% TITLE PAGE — no author identification
+% ───────────────────────────────────────────────
+\thispagestyle{empty}
+
+\begin{center}
+{\large\bfseries
+When Does Central Bank Communication Help Forecast Inflation?\\
+Evidence from Brazil's Copom Minutes
+}
+\end{center}
+% Literal translation of the Portuguese title, kept for reference:
+% "Central Bank Communication and Inflation Forecasting:
+%  Evidence for Brazil Using Natural Language Processing Techniques"
+
+\vspace{1.5cm}
+
+\noindent\textbf{Abstract}
+
+\vspace{0.3cm}
+
+\noindent
+This paper investigates whether the minutes of the Monetary Policy Committee (Copom) of the Central Bank of Brazil contain information relevant to forecasting the IPCA, Brazil's official consumer price index. Adapting the Word2Prices methodology to the Brazilian case, we estimate word embeddings on a corpus of 233 minutes published between January 2000 and September 2025 and extract textual factors from them by principal component analysis. These factors are added to an autoregressive model and evaluated out of sample at horizons of three, six and twelve months, using the Clark and West test, which is appropriate for nested models. The results reject the hypothesis of no predictive content at all three horizons, provided that the indicator is built with a sufficient number of principal components. This content, however, translates into a lower forecast error only at the twelve-month horizon, where the model with textual information outperforms the benchmark by 10.2\% in mean squared forecast error.
+
+\vspace{0.5cm}
+
+\noindent\textbf{Keywords}: central bank communication; inflation forecasting; natural language processing; word embeddings; Copom.
+
+\vspace{0.3cm}
+
+\noindent\textbf{JEL codes}: E31; E37; E58; C53.
+
+\newpage
+
+% ───────────────────────────────────────────────
+% MAIN TEXT — starts on the second page
+% ───────────────────────────────────────────────
+\setcounter{page}{2}
+
+\input{introduction}
+\input{literature}
+\input{data}
+\input{methodology}
+\input{results}
+\input{conclusion}
+
+% ───────────────────────────────────────────────
+\bibliography{bibliography}
+
+\end{document}
